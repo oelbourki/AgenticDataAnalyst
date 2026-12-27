@@ -1104,8 +1104,15 @@ class CodeExecutor:
                 os.path.exists("/.dockerenv")
             )
         
+        # Never fall back to the host when isolation was asked for
+        if use_docker and not docker_available:
+            raise RuntimeError(
+                "USE_DOCKER_BACKEND is true but Docker was not found. "
+                "Start Docker, or unset the variable to run the code without isolation."
+            )
+        
         # Initialize codibox executor - Host backend by default
-        if use_docker and docker_available:
+        if use_docker:
             # Docker backend: Secure, isolated execution (only if explicitly requested)
             executor = CodeExecutor(
                 backend="docker",
